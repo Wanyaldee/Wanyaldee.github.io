@@ -44,6 +44,12 @@ test('主要セクションと名前が表示され、横にはみ出さない',
     cases.locator('a[href="https://dcon.ai/teams/#1st"]'),
   ).toBeVisible()
   await expect(cases.locator('a[href="https://www.jqca.org/"]')).toBeVisible()
+  await expect(cases).toContainText('量子コンピューティング体験ワークショップ')
+  await expect(
+    cases.locator(
+      'a[href="https://speakerdeck.com/wanyaldee/kagawa-quantum-event-workshop-slides-public-draft1"]',
+    ),
+  ).toBeVisible()
 
   // アイコン（ビジュアル面）とクレジット
   const visual = page.locator('[data-visual] img[src="/avatar_all.jpg"]')

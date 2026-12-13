@@ -64,7 +64,7 @@ export type NedoCase = {
   connections: Connection[]
 }
 
-// NEDO の活動から広がったこと（DCON2027 への出場、JQCA への参画など）
+// NEDO の活動から広がったこと（DCON2027 への出場、JQCA への参画、ワークショップの講師など）
 export type Connection = {
   id: string
   title: string
