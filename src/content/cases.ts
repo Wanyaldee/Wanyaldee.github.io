@@ -38,6 +38,44 @@ export const cases: Case[] = [
         href: 'https://www.youtube.com/@Shachiku_Tengu',
       },
     ],
+    // どちらも途中。終わっていないことを終わったと書かない（Issue #7）
+    ongoing: [
+      {
+        id: 'monitoring',
+        title: '監視の設計（Zabbix と OpenTelemetry）',
+        body: 'Zabbix は「判断して知らせる」、OpenTelemetry は「集めて運ぶ」と役割を分け、置き換えずに併用すると決めました。設計の中心は、INC-001（テスト環境を Ubuntu 26.04 に上げたあと venv が壊れ、502 になった障害）で崩れた「前提」を見ることです。venv の python3 を実行できるか、必要なモジュールを import できるか、systemd の自動再起動の回数などを、自作の監視項目として設計しました。どちらもまだ途中です。Zabbix は実機への導入を進めていますが、エージェントの TLS（PSK）のエラーと、Discord に通知が届かない問題が残っています。OpenTelemetry は、webapp から database_bridge へのリクエストを1本のトレースにつなぐ計装までマージしました。送り先の Collector はまだ立てていません。',
+        links: [
+          {
+            label: 'ADR-035: Zabbix と OpenTelemetry の役割分担',
+            href: `${AWAJI_AGENT_REPO}/blob/master/docs/adr/031-040/035-opentelemetry-introduction.md`,
+          },
+          {
+            label: 'ADR-034: 「前提の崩れ」を見る Zabbix の設計',
+            href: `${AWAJI_AGENT_REPO}/blob/master/docs/adr/031-040/034-zabbix-monitoring-introduction.md`,
+          },
+          {
+            label: 'ADR-036: webapp と database_bridge のトレース計装',
+            href: `${AWAJI_AGENT_REPO}/blob/master/docs/adr/031-040/036-opentelemetry-app-tracing.md`,
+          },
+          {
+            label: 'INC-001: Ubuntu 26.04 で venv が壊れた障害の記録',
+            href: `${AWAJI_AGENT_REPO}/blob/master/docs/incidents/INC-001-ubuntu26-venv-broken.md`,
+          },
+        ],
+      },
+      {
+        id: 'ban-prevention',
+        title: 'サーバーの BAN を事前に防ぐ策',
+        body: 'Discord では、一人の違反投稿でサーバーごと処分され、投稿していない参加者までアカウントを制限された例が出ています。そこで、違反投稿を「あとから消す」のではなく「投稿させない」方針にして、4項目の案をサーバーオーナーに説明し、了承を得ました。実装したのは、そのうち1番の、配信外の #配信コメント を自動でロックする機能だけです。テスト環境では動作を確認しましたが、本番に入れる PR はまだマージしていません。残りの3項目は未着手です。',
+        // PR #157（ADR-039 を含む）がマージされたら ADR-039 へのリンクに変えてよい
+        links: [
+          {
+            label: 'Issue #154: サーバーの BAN を事前に防ぐ',
+            href: `${AWAJI_AGENT_REPO}/issues/154`,
+          },
+        ],
+      },
+    ],
   },
   {
     kind: 'timeline',

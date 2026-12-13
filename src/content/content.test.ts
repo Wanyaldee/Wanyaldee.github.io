@@ -8,7 +8,12 @@ const NEDO_PDF =
 const NEDO_PROGRAM = 'NEDO懸賞金活用型プログラム'
 
 function allLinks(c: Content): Link[] {
-  const caseLinks = c.cases.flatMap((x) => x.links)
+  const caseLinks = c.cases.flatMap((x) => [
+    ...x.links,
+    ...(x.kind === 'timeline'
+      ? (x.ongoing ?? []).flatMap((o) => o.links)
+      : x.connections.flatMap((o) => o.links)),
+  ])
   return [...c.profile.contacts, c.profile.avatar.credit, ...caseLinks]
 }
 
@@ -207,7 +212,14 @@ describe('文体', () => {
   function prose(c: Content): string[] {
     const timeline = c.cases.flatMap((x) =>
       x.kind === 'timeline'
-        ? [x.background, x.decision, x.reflection, x.result, x.bridge ?? '']
+        ? [
+            x.background,
+            x.decision,
+            x.reflection,
+            x.result,
+            x.bridge ?? '',
+            ...(x.ongoing ?? []).map((o) => o.body),
+          ]
         : [x.history, ...x.connections.map((c) => c.body)],
     )
     const repositories = c.repositories.flatMap((r) => [
@@ -294,6 +306,63 @@ describe('活動の始まり（社畜天狗さんのコミュニティ）', () =
     const lp = content.works.find((w) => w.id === 'offevent-lp')
     expect(lp?.overview).toContain('社畜天狗さん')
     expect(lp?.relatedLinks?.map((l) => l.href)).toContain(CHANNEL)
+  })
+})
+
+describe('CASE 01 で取り組んでいること（途中）', () => {
+  const REPO =
+    'https://github.com/Awaji-Empire-Technical-Department/Awaji-Empire-Agent'
+
+  function ongoing() {
+    const item = findCase('awaji-agent')
+    if (item.kind !== 'timeline') throw new Error('timeline expected')
+    return item.ongoing ?? []
+  }
+
+  it('監視と BAN の予防策の2つを、この順で書く', () => {
+    expect(ongoing().map((o) => o.id)).toEqual(['monitoring', 'ban-prevention'])
+  })
+
+  it('監視は役割分担・前提の監視と、途中であること（残る問題・Collector 未導入）を書く', () => {
+    const monitoring = ongoing()[0]
+    for (const part of [
+      '判断して知らせる',
+      '集めて運ぶ',
+      'INC-001',
+      '前提',
+      'まだ途中',
+      'TLS',
+      'Discord に通知が届かない',
+      'Collector はまだ立てていません',
+    ]) {
+      expect(monitoring.body).toContain(part)
+    }
+    expect(monitoring.links.map((l) => l.href)).toEqual([
+      `${REPO}/blob/master/docs/adr/031-040/035-opentelemetry-introduction.md`,
+      `${REPO}/blob/master/docs/adr/031-040/034-zabbix-monitoring-introduction.md`,
+      `${REPO}/blob/master/docs/adr/031-040/036-opentelemetry-app-tracing.md`,
+      `${REPO}/blob/master/docs/incidents/INC-001-ubuntu26-venv-broken.md`,
+    ])
+  })
+
+  it('BAN の予防策は、1番だけ実装し本番は未反映であることを書き、Issue #154 へリンクする', () => {
+    const ban = ongoing()[1]
+    for (const part of [
+      '投稿させない',
+      '了承',
+      '1番',
+      'まだマージしていません',
+    ]) {
+      expect(ban.body).toContain(part)
+    }
+    expect(ban.links.map((l) => l.href)).toEqual([`${REPO}/issues/154`])
+  })
+
+  it('完了したと読める書き方をしない', () => {
+    const text = JSON.stringify(ongoing())
+    expect(text).not.toMatch(
+      /監視しています|アラートが届きます|BAN 対策を導入しました/,
+    )
   })
 })
 
