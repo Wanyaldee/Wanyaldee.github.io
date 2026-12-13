@@ -45,6 +45,16 @@ test('主要セクションと名前が表示され、横にはみ出さない',
   ).toBeVisible()
   await expect(cases.locator('a[href="https://www.jqca.org/"]')).toBeVisible()
 
+  // CASE 01 の取り組み中のこと（監視・BAN の予防策）
+  await expect(cases).toContainText(
+    'Now — 監視の設計（Zabbix と OpenTelemetry）',
+  )
+  await expect(
+    cases.locator(
+      'a[href="https://github.com/Awaji-Empire-Technical-Department/Awaji-Empire-Agent/issues/154"]',
+    ),
+  ).toBeVisible()
+
   // アイコン（ビジュアル面）とクレジット
   const visual = page.locator('[data-visual] img[src="/avatar_all.jpg"]')
   await expect(visual).toBeVisible()
