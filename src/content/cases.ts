@@ -151,6 +151,25 @@ export const cases: Case[] = [
           { label: '日本生成AI協会（JGAIA）', href: 'https://www.jgaia.org/' },
         ],
       },
+      {
+        id: 'kagawa-workshop',
+        title: '香川高専での量子コンピューティング体験ワークショップ',
+        body: '2026年12月11日、香川高専 高松キャンパスで、blueqat MCP を使った量子コンピューティング体験ワークショップの講師を務めました。主催は JQCA 愛知支部、共催は香川高専 AI社会実装教育研究センター（高松）です。題は「AIに頼むだけで、量子コンピュータを動かしてみよう」で、16名（定員30名）が参加しました。80分の中で、量子コイントスや相性を考えたチーム分けなどの基礎ハンズオン、自分で問題を決めて量子で解くプチハッカソン、成果共有の順に進めました。伝えたかったのは、日本語で頼むだけで始められる入口の低さ、ルールを罰点で書く定式化の考え方、普通の方法の答えと比べて結果を疑う習慣の3点です。「量子のほうが速い」という話ではないことも伝えました。教材には、自分の blueqat-mcp-playground（使用例集）と quantum-visualizer を使いました。クロージング後の名刺交換会では、参加者や関係者とのつながりが広がりました。登壇資料は、blueqat の湊雄一郎さんが X で取り上げてくださいました。',
+        links: [
+          {
+            label: '開催のお知らせ（香川高専）',
+            href: 'https://www.kagawa-nct.ac.jp/news-detail/?id=10901',
+          },
+          {
+            label: '登壇資料（Speaker Deck）',
+            href: 'https://speakerdeck.com/wanyaldee/kagawa-quantum-event-workshop-slides-public-draft1',
+          },
+          {
+            label: '湊雄一郎さんの投稿（X）',
+            href: 'https://x.com/MinatoYuichiro/status/2131335676654494041',
+          },
+        ],
+      },
     ],
   },
 ]

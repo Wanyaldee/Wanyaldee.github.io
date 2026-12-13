@@ -373,8 +373,12 @@ describe('NEDO からのつながり', () => {
     return item
   }
 
-  it('DCON2027 と JQCA の2つを、この順で書く', () => {
-    expect(nedo().connections.map((c) => c.id)).toEqual(['dcon2027', 'jqca'])
+  it('DCON2027、JQCA、香川高専のワークショップの3つを、この順で書く', () => {
+    expect(nedo().connections.map((c) => c.id)).toEqual([
+      'dcon2027',
+      'jqca',
+      'kagawa-workshop',
+    ])
   })
 
   it('DCON2027 は、PROCON2026 の予選で落ちたところから一次審査通過までを書く', () => {
@@ -405,8 +409,30 @@ describe('NEDO からのつながり', () => {
     ])
   })
 
-  it('12月11日のワークショップは、外部の記事が出るまで載せない', () => {
-    expect(JSON.stringify(nedo())).not.toMatch(/ワークショップ|12月11日/)
+  it('香川高専のワークショップは、講師を務めたことと伝えたかったことを書く', () => {
+    const workshop = nedo().connections[2]
+    for (const part of [
+      '12月11日',
+      'ワークショップ',
+      '講師',
+      'AIに頼むだけで、量子コンピュータを動かしてみよう',
+      '16名',
+      '罰点',
+      '量子のほうが速い',
+      'blueqat-mcp-playground',
+      'quantum-visualizer',
+    ]) {
+      expect(workshop.body).toContain(part)
+    }
+    expect(workshop.links.map((l) => l.href)).toEqual([
+      'https://www.kagawa-nct.ac.jp/news-detail/?id=10901',
+      'https://speakerdeck.com/wanyaldee/kagawa-quantum-event-workshop-slides-public-draft1',
+      'https://x.com/MinatoYuichiro/status/2131335676654494041',
+    ])
+  })
+
+  it('ワークショップの反応（好評など）や、湊さんの投稿を強めた言い方は書かない', () => {
+    expect(nedo().connections[2].body).not.toMatch(/好評|評価|絶賛/)
   })
 
   it('所属に日本生成AI協会（JGAIA）を加える', () => {
