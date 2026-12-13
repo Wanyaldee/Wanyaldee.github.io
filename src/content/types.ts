@@ -46,6 +46,8 @@ export type TimelineCase = {
   /** 他の Case とのつながりを示す一文 */
   bridge?: string
   links: Link[]
+  /** いま取り組んでいて、まだ終わっていないこと */
+  ongoing?: Connection[]
 }
 
 // NEDO は公開範囲がチーム名・課題名・役割・リンクに限られるため、型でもそれ以外を持たせない。
@@ -64,7 +66,7 @@ export type NedoCase = {
   connections: Connection[]
 }
 
-// NEDO の活動から広がったこと（DCON2027 への出場、JQCA への参画など）
+// Case から続く取り組み（NEDO から広がった活動、CASE 01 でいま取り組んでいることなど）
 export type Connection = {
   id: string
   title: string

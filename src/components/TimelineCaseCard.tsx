@@ -2,6 +2,7 @@ import { isPending } from '../content/pending.ts'
 import type { TimelineCase } from '../content/types.ts'
 import { ArrowLink } from './ArrowLink.tsx'
 import { CaseHeader } from './CaseHeader.tsx'
+import { ConnectionSection } from './ConnectionSection.tsx'
 
 type Props = { item: TimelineCase }
 
@@ -39,6 +40,17 @@ export function TimelineCaseCard({ item }: Props) {
           </li>
         ))}
       </ul>
+      {item.ongoing && (
+        <div className="mt-12 space-y-10">
+          {item.ongoing.map((connection) => (
+            <ConnectionSection
+              key={connection.id}
+              connection={connection}
+              prefix="Now"
+            />
+          ))}
+        </div>
+      )}
     </article>
   )
 }
