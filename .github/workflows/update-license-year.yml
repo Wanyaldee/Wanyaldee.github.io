@@ -1,0 +1,85 @@
+name: Update license year
+
+# 毎年 1 月 1 日に LICENSE の著作権表示の年を「初年-今年」に更新する PR を出す
+on:
+  schedule:
+    - cron: "0 0 1 1 *" # 1 月 1 日 00:00 UTC（09:00 JST）
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "更新後の年（4 桁）。省略時は JST の今年"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update LICENSE year
+        id: update
+        env:
+          INPUT_YEAR: ${{ inputs.year }}
+        run: |
+          set -euo pipefail
+          TARGET_YEAR="${INPUT_YEAR:-$(TZ=Asia/Tokyo date +%Y)}"
+          echo "target_year=${TARGET_YEAR}" >> "$GITHUB_OUTPUT"
+          export TARGET_YEAR
+          python3 - <<'PY'
+          import os, re, sys
+
+          target = os.environ["TARGET_YEAR"]
+          if not re.fullmatch(r"\d{4}", target):
+              sys.exit(f"TARGET_YEAR must be a 4-digit year: {target!r}")
+
+          # 本人名義の行だけに当たるよう、行頭から著作権者名までを固定する（イラストの権利表示には当たらない）
+          pattern = re.compile(r"^(\s*Copyright \(c\) )(\d{4})(?:-(\d{4}))?( Wanyaldee\b)", re.M)
+
+          def bump(m):
+              start, end = m.group(2), m.group(3) or m.group(2)
+              if int(target) <= int(end):
+                  return m.group(0)  # 既に同じ年か新しい年なので変えない
+              return f"{m.group(1)}{start}-{target}{m.group(4)}"
+
+          text = open("LICENSE", encoding="utf-8").read()
+          new, count = pattern.subn(bump, text)
+          print(f"matched {count} copyright line(s)")
+          if count == 0:
+              sys.exit("no Wanyaldee copyright line found in LICENSE")
+          open("LICENSE", "w", encoding="utf-8").write(new)
+          PY
+          if git diff --quiet; then
+            echo "LICENSE is already up to date for ${TARGET_YEAR}."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open pull request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TARGET_YEAR: ${{ steps.update.outputs.target_year }}
+        run: |
+          set -euo pipefail
+          BRANCH="chore/license-year-${TARGET_YEAR}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "chore: LICENSE の著作権表示の年を ${TARGET_YEAR} まで更新する"
+          git push -f -u origin "$BRANCH"
+          if [ "$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq 'length')" = "0" ]; then
+            gh pr create --repo "$REPO" --base main --head "$BRANCH" \
+              --title "chore: LICENSE の著作権表示の年を ${TARGET_YEAR} まで更新する" \
+              --body "毎年 1 月 1 日の定期実行（update-license-year.yml）で、LICENSE の Wanyaldee 名義の著作権表示を「初年-${TARGET_YEAR}」に更新しました。イラストの権利表示は対象外です。"
+          else
+            echo "An open PR for ${BRANCH} already exists."
+          fi
