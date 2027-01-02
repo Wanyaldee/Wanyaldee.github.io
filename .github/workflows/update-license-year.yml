@@ -3,11 +3,11 @@ name: Update license year
 # 毎年 1 月 1 日に LICENSE の著作権表示の年を「初年-今年」に更新する PR を出す
 on:
   schedule:
-    - cron: "0 0 1 1 *" # 1 月 1 日 00:00 UTC（09:00 JST）
+    - cron: '0 0 1 1 *' # 1 月 1 日 00:00 UTC（09:00 JST）
   workflow_dispatch:
     inputs:
       year:
-        description: "更新後の年（4 桁）。省略時は JST の今年"
+        description: '更新後の年（4 桁）。省略時は JST の今年'
         required: false
         type: string
 
